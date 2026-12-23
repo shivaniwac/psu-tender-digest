@@ -18,10 +18,11 @@ Every step of the PSU Tender Digest: what goes in, what happens, what comes out,
 | --- | --- |
 | Runs | Every day at 9:00 AM, Asia/Kolkata |
 | Reads | Coal India, BHEL and NTPC eProcurement portals |
-| Keeps | 3 + 4 + 3 = up to 10 tenders per run |
+| Reads per run | Up to 10 newest tenders from each portal |
+| Sends | Only tenders it has not delivered before |
 | AI | Gemini 3.5 Flash-Lite, one request per run |
 | Sends to | Telegram and Gmail |
-| Stores | Nothing outside n8n's own execution history |
+| Stores | A list of delivered tenders inside n8n, for 180 days |
 
 ## Data flow, node by node
 
@@ -30,28 +31,28 @@ Every step of the PSU Tender Digest: what goes in, what happens, what comes out,
 | Node | Type | What it does |
 | --- | --- | --- |
 | Daily Trigger 9 AM | Schedule Trigger | Starts the run with the cron rule `0 9 * * *`. The workflow time zone is `Asia/Kolkata`. |
-| Config | Edit Fields | Holds `telegramChatId`, `emailTo` and `tenderOsUrl` in one place, so other nodes never need editing. |
+| Config | Edit Fields | Holds `telegramChatId`, `emailTo`, `keywords`, `maxPerPortal` and `tenderOsUrl` in one place, so other nodes never need editing. |
 
-### 2. Fetch, parse and limit (three parallel branches)
+### 2. Fetch and parse (three parallel branches)
 
-| Portal | Feed address | Kept |
-| --- | --- | --- |
-| Coal India | `https://coalindiatenders.nic.in/nggepnic_home_service/home/get-home-page-active-tenders` | 3 |
-| BHEL | `https://eprocurebhel.co.in/nggepnic_home_service/home/get-home-page-active-tenders` | 4 |
-| NTPC | `https://eprocurentpc.nic.in/nggepnic_home_service/home/get-home-page-active-tenders` | 3 |
+| Portal | Feed address |
+| --- | --- |
+| Coal India | `https://coalindiatenders.nic.in/nggepnic_home_service/home/get-home-page-active-tenders` |
+| BHEL | `https://eprocurebhel.co.in/nggepnic_home_service/home/get-home-page-active-tenders` |
+| NTPC | `https://eprocurentpc.nic.in/nggepnic_home_service/home/get-home-page-active-tenders` |
 
-Each branch has the same three nodes:
+Each branch has the same two nodes:
 
 1. **Fetch (HTTP Request).** Sends a `POST` with the body `{}` and three headers: `Accept: application/json`, `Referer` (portal address ending in `/`) and `Origin` (same address without the `/`). Without `Referer` and `Origin`, the portals answer with error 500. Timeout is 30 seconds, with 3 tries, 5 seconds apart. No login is used.
 2. **Parse (Code).** Reads `latestTenders.latestTendersList`, cleans extra spaces, and gives every portal the same field names. If the portal failed, it outputs one marker item with `portalError` instead.
-3. **Limit.** Keeps the first 3, 4 or 3 tenders in the order the portal lists them.
 
-### 3. Merge and clean
+### 3. Merge and keep only new tenders
 
 | Node | Type | What it does |
 | --- | --- | --- |
 | Combine Sources | Merge (append, 3 inputs) | Joins the three lists. |
-| Dedupe This Run | Code | Removes failure markers, then keeps one copy of each reference number + title. If no portal gave any tender, it stops the run with a clear error. |
+| Pick New Tenders | Code | Drops duplicates (same portal, reference number and title), tenders without a chosen keyword, and tenders delivered on earlier days. Keeps up to `maxPerPortal` per portal. |
+| Anything New? | IF | If there are new tenders, continues to the AI. If not, goes straight to a short "no new tenders" message, which proves the workflow ran. |
 
 ### 4. Optional: Tender OS
 
@@ -82,6 +83,16 @@ The prompt also tells the AI to use only the title, never guess value, eligibili
 | Telegram Send Digest | Telegram | Sends to `telegramChatId`. |
 | Send Email Digest | Gmail | Sends the HTML table to `emailTo`. |
 
+### 7. Remember and check
+
+| Node | Type | What it does |
+| --- | --- | --- |
+| Collect Send Results | Merge | Waits for both channels. |
+| Remember Sent Tenders | Code | If at least one channel delivered the digest, saves the tenders as sent. Forgets them after 180 days. |
+| Check Delivery | Code | Stops with a clear error, which turns the run red, if a message or the AI failed or every portal was down. |
+
+n8n saves this memory only for scheduled runs of a published workflow. Clicking **Execute** reads the memory but never adds to it.
+
 ## Data at each stage
 
 **From a portal:**
@@ -104,15 +115,17 @@ The prompt also tells the AI to use only the title, never guess value, eligibili
 
 ## What happens when something fails
 
-| Failure | Result |
-| --- | --- |
-| One portal is down | The digest still goes out and names the failed portal |
-| All portals are down | The run stops with an error and no digest is sent |
-| Gemini fails | The digest goes out with "AI summary unavailable." |
-| Telegram fails | The email still goes out |
-| Gmail fails | The Telegram message still goes out |
+| Failure | What you receive | Run |
+| --- | --- | --- |
+| One portal is down | The digest, naming the failed portal | Green |
+| All portals are down | A message saying no portal could be read | Red |
+| Gemini fails | The digest with "AI summary unavailable." | Red |
+| Telegram fails | The email | Red |
+| Gmail fails | The Telegram message | Red |
+| Both channels fail | Nothing. The tenders are tried again next run if still in the feed | Red |
+| Nothing new | A short "no new tenders" message | Green |
 
-**Watch out:** the send nodes continue after an error, so n8n shows a green tick even if a message failed. Open the node's **Output** to be sure. Telegram success shows a `message_id`, and Gmail success shows a `threadId`.
+Open **Executions** in n8n to see red runs, then open **Check Delivery** to read the reason. Tenders delivered by one channel are not sent again by the other.
 
 ## Setup
 
@@ -136,8 +149,8 @@ The prompt also tells the AI to use only the title, never guess value, eligibili
 6. Set `emailTo` in **Config**.
 
 ### Go live
-1. Click **Execute** and check both messages.
-2. Click **Publish**. The schedule only runs after this.
+1. Click **Execute** and check both messages. **Check Delivery** should be green.
+2. Click **Publish**. The schedule only runs after this. The first scheduled run can send up to 30 tenders, and later runs send only new ones.
 3. If n8n runs on your own computer, it must be on, awake and running n8n at 9:00 AM.
 
 ## Troubleshooting
@@ -154,13 +167,16 @@ The prompt also tells the AI to use only the title, never guess value, eligibili
 | `429` from Gemini | Free limit reached | Wait, then run again |
 | "AI summary unavailable." on every tender | The Gemini call failed | Read the error in its **Output** |
 | Nothing arrives at 9:00 AM | Not published, or the computer was off | Check **Executions** in n8n |
+| The same tenders appear each time you click Execute | Memory is saved only by scheduled runs | Normal. Publish the workflow |
+| Always "no new tenders" | A keyword matches nothing, or nothing is new | Clear `keywords` in **Config** |
 
 ## Changing it
 
 | To change | Edit |
 | --- | --- |
 | Time | The cron rule in **Daily Trigger 9 AM** |
-| Tenders per portal | **Limit** nodes, up to the 10 each feed returns |
+| Tenders per portal | `maxPerPortal` in **Config**, up to the 10 each feed returns |
+| Topics | `keywords` in **Config**, separated by commas. Leave blank for all |
 | Sectors or summary style | The prompt in **Summarize with Gemini** |
 | AI model | The model name in that node's URL |
 | Add a portal | Copy one branch, change its addresses and name, and add an input to **Combine Sources** |
@@ -175,8 +191,9 @@ The prompt also tells the AI to use only the title, never guess value, eligibili
 
 ## Known limits
 
-- Covers the 10 newest tenders per portal and sends up to 10, so it is not complete coverage.
-- Does not remember tenders from earlier days.
-- Does not filter by industry, location or value.
+- Reads the 10 newest tenders per portal each run, so a busy day can push some out before the next run.
+- Keywords match the title only. Tenders whose title is only a code will be skipped when a keyword is set.
+- Does not filter by location or value.
+- A red run shows in n8n only. It does not send a separate alert.
 - Portals have no direct link per tender. Search the reference number on the portal.
 - Summaries come from titles only and can be wrong. The official tender document is the source.

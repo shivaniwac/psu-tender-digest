@@ -1,9 +1,25 @@
 {
-  "name": "PSU Tender Digest (Gemini)",
+  "name": "PSU Tender Digest v4",
   "nodes": [
     {
       "parameters": {
-        "content": "## PSU Tender Digest (Gemini)\n**Before you run it**\n1. Open **Config** and replace telegramChatId and emailTo\n2. Pick credentials on: Summarize with Gemini, Telegram, Gmail\n3. Not using a channel? Right-click its node > Deactivate\n4. Click **Execute**, check the messages, then click **Publish**\n\n**Good to know**\n- Each portal's public feed only lists its 10 newest tenders\n- Duplicates are removed inside one run only, so a tender can appear again tomorrow\n- Send nodes continue on error, so a green tick is not proof of delivery. Check their Output",
+        "content": "## 7. Remember and check\nThe run turns red if a message or the AI failed",
+        "width": 620,
+        "height": 260,
+        "color": 3
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000408",
+      "name": "Note - Check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2380,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## PSU Tender Digest v4\n**Before you run it**\n1. Open **Config**: set telegramChatId and emailTo\n2. Pick credentials on: Summarize with Gemini, Telegram, Gmail\n3. Click **Execute** and check both messages\n4. Click **Publish** so it runs every day\n\n**Good to know**\n- Optional: put words in **keywords**, separated by commas, such as pump, road, civil\n- Scheduled runs send only new tenders. Clicking Execute never saves the memory, so it is safe for demos\n- A red run means something failed. Open **Check Delivery** to read why",
         "width": 440,
         "height": 420,
         "color": 4
@@ -35,8 +51,8 @@
     },
     {
       "parameters": {
-        "content": "## 2A. Coal India (keeps 3)",
-        "width": 700,
+        "content": "## 2A. Coal India",
+        "width": 460,
         "height": 260,
         "color": 3
       },
@@ -51,8 +67,8 @@
     },
     {
       "parameters": {
-        "content": "## 2B. BHEL (keeps 4)",
-        "width": 700,
+        "content": "## 2B. BHEL",
+        "width": 460,
         "height": 260,
         "color": 5
       },
@@ -67,8 +83,8 @@
     },
     {
       "parameters": {
-        "content": "## 2C. NTPC (keeps 3)",
-        "width": 700,
+        "content": "## 2C. NTPC",
+        "width": 460,
         "height": 260,
         "color": 6
       },
@@ -83,8 +99,8 @@
     },
     {
       "parameters": {
-        "content": "## 3. Merge and dedupe\nBy reference number + title",
-        "width": 420,
+        "content": "## 3. Keep only new tenders\nNo duplicates, no repeats from earlier days",
+        "width": 660,
         "height": 260,
         "color": 4
       },
@@ -93,7 +109,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        660,
+        420,
         180
       ]
     },
@@ -147,8 +163,8 @@
     },
     {
       "parameters": {
-        "content": "## 6. Send\nA failed channel does not stop the others",
-        "width": 500,
+        "content": "## 6. Send\nBoth channels are tried, even if one fails",
+        "width": 400,
         "height": 440,
         "color": 5
       },
@@ -195,6 +211,18 @@
               "id": "7e0d5c10-0000-4000-8000-000000000901",
               "name": "emailTo",
               "value": "you@example.com",
+              "type": "string"
+            },
+            {
+              "id": "7e0d5c10-0000-4000-8000-000000000400",
+              "name": "keywords",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "7e0d5c10-0000-4000-8000-000000000401",
+              "name": "maxPerPortal",
+              "value": "10",
               "type": "string"
             },
             {
@@ -277,19 +305,6 @@
     },
     {
       "parameters": {
-        "maxItems": 3
-      },
-      "id": "7e0d5c10-0000-4000-8000-000000000015",
-      "name": "Limit Coal India",
-      "type": "n8n-nodes-base.limit",
-      "typeVersion": 1,
-      "position": [
-        460,
-        0
-      ]
-    },
-    {
-      "parameters": {
         "method": "POST",
         "url": "https://eprocurebhel.co.in/nggepnic_home_service/home/get-home-page-active-tenders",
         "sendHeaders": true,
@@ -344,19 +359,6 @@
       "typeVersion": 2,
       "position": [
         220,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "maxItems": 4
-      },
-      "id": "7e0d5c10-0000-4000-8000-000000000018",
-      "name": "Limit BHEL",
-      "type": "n8n-nodes-base.limit",
-      "typeVersion": 1,
-      "position": [
-        460,
         300
       ]
     },
@@ -421,19 +423,6 @@
     },
     {
       "parameters": {
-        "maxItems": 3
-      },
-      "id": "7e0d5c10-0000-4000-8000-000000000021",
-      "name": "Limit NTPC",
-      "type": "n8n-nodes-base.limit",
-      "typeVersion": 1,
-      "position": [
-        460,
-        600
-      ]
-    },
-    {
-      "parameters": {
         "numberInputs": 3
       },
       "id": "7e0d5c10-0000-4000-8000-000000000022",
@@ -441,20 +430,7 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        720,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "// Keeps one copy of each tender (same reference number + title).\nconst tenders = $input.all().filter((i) => !i.json.portalError);\nif (tenders.length === 0) {\n  const why = $input.all().map((i) => i.json.source + ': ' + i.json.portalError).join(' | ');\n  throw new Error('No tenders read from any portal. ' + why);\n}\nconst seen = new Set();\nreturn tenders.filter(({ json: t }) => {\n  const key = (t.referenceNo + '|' + t.title).toLowerCase();\n  if (seen.has(key)) return false;\n  seen.add(key);\n  return true;\n}).map(({ json }) => ({ json }));"
-      },
-      "id": "7e0d5c10-0000-4000-8000-000000000023",
-      "name": "Dedupe This Run",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        920,
+        480,
         300
       ]
     },
@@ -495,7 +471,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const tenders = $input.all().map((i) => i.json);\nconst failed = $('Combine Sources').all().map((i) => i.json).filter((j) => j.portalError);\nconst date = new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' });\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst subject = `PSU Tender Digest, ${date}: ${tenders.length} tenders`;\nconst warnings = failed.map((f) => `Could not read ${f.source}: ${f.portalError}`);\n\nconst telegramBlocks = tenders.map((t, i) =>\n  `<b>${i + 1}. ${esc(t.title.slice(0, 300))}</b>\\n${esc(t.source)} | ${esc(t.sector)}\\n${esc(t.summary.slice(0, 600))}\\nRef: <code>${esc(t.referenceNo)}</code>\\nCloses: ${esc(t.closingDate)}\\n<a href=\"${t.portalUrl}\">Open portal</a>`);\nconst rows = tenders.map((t) =>\n  `<tr><td>${esc(t.source)}</td><td><b>${esc(t.title)}</b><br>${esc(t.summary)}</td><td>${esc(t.sector)}</td><td>${esc(t.referenceNo)}</td><td>${esc(t.closingDate)}</td><td><a href=\"${t.portalUrl}\">Portal</a></td></tr>`).join('');\nconst warnHtml = warnings.map((w) => `<p style=\"color:#b00020\">${esc(w)}</p>`).join('');\n\nreturn [{ json: {\n  subject,\n  telegramHeader: `<b>${esc(subject)}</b>` + warnings.map((w) => '\\n' + esc(w)).join(''),\n  telegramBlocks,\n  emailHtml: `<div style=\"font-family:Arial,sans-serif;font-size:14px\"><h2>${esc(subject)}</h2>${warnHtml}<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\" style=\"border-collapse:collapse\"><tr><th>Source</th><th>Tender</th><th>Sector</th><th>Reference</th><th>Closing</th><th>Link</th></tr>${rows}</table></div>`,\n} }];"
+        "jsCode": "const tenders = $input.all().map((i) => i.json).filter((t) => !t.nothingNew);\nconst failed = $('Combine Sources').all().map((i) => i.json).filter((j) => j.portalError);\nconst date = new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' });\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst portals = $('Combine Sources').all().length;\nconst count = portals && failed.length === portals ? 'could not read any portal' : tenders.length === 0 ? 'no new tenders' : tenders.length === 1 ? '1 new tender' : `${tenders.length} new tenders`;\nconst subject = `PSU Tender Digest, ${date}: ${count}`;\nconst warnings = failed.map((f) => `Could not read ${f.source}: ${f.portalError}`);\n\nconst telegramBlocks = tenders.map((t, i) =>\n  `<b>${i + 1}. ${esc(t.title.slice(0, 300))}</b>\\n${esc(t.source)} | ${esc(t.sector)}\\n${esc(t.summary.slice(0, 600))}\\nRef: <code>${esc(t.referenceNo)}</code>\\nCloses: ${esc(t.closingDate)}\\n<a href=\"${t.portalUrl}\">Open portal</a>`);\nconst rows = tenders.map((t) =>\n  `<tr><td>${esc(t.source)}</td><td><b>${esc(t.title)}</b><br>${esc(t.summary)}</td><td>${esc(t.sector)}</td><td>${esc(t.referenceNo)}</td><td>${esc(t.closingDate)}</td><td><a href=\"${t.portalUrl}\">Portal</a></td></tr>`).join('');\nconst warnHtml = warnings.map((w) => `<p style=\"color:#b00020\">${esc(w)}</p>`).join('');\n\nreturn [{ json: {\n  subject,\n  telegramHeader: `<b>${esc(subject)}</b>` + warnings.map((w) => '\\n' + esc(w)).join(''),\n  telegramBlocks,\n  emailHtml: `<div style=\"font-family:Arial,sans-serif;font-size:14px\"><h2>${esc(subject)}</h2>${warnHtml}${tenders.length ? `<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\" style=\"border-collapse:collapse\"><tr><th>Source</th><th>Tender</th><th>Sector</th><th>Reference</th><th>Closing</th><th>Link</th></tr>${rows}</table>` : ''}</div>`,\n} }];"
       },
       "id": "7e0d5c10-0000-4000-8000-000000000028",
       "name": "Build Digest Message",
@@ -515,7 +491,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2020,
+        2000,
         180
       ]
     },
@@ -534,7 +510,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2260,
+        2200,
         180
       ],
       "onError": "continueRegularOutput",
@@ -556,7 +532,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        2260,
+        2200,
         320
       ],
       "onError": "continueRegularOutput",
@@ -572,7 +548,7 @@
         "nodeCredentialType": "googlePalmApi",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ contents: [{ role: \"user\", parts: [{ text: \"You classify Indian public sector tenders for a busy bidder.\\n\\nReply with only a JSON array, one object per tender, in this shape:\\n[{\\\"n\\\":1,\\\"sector\\\":\\\"...\\\",\\\"summary\\\":\\\"...\\\"}]\\nn: the tender's number from the list below.\\nsector: exactly one of Civil Works, Mechanical, Electrical, Mining, IT and Software, Manpower and Services, Spares and Supplies, Transport, Other, Unclear.\\nsummary: one or two plain sentences on what is being bought or built and where, using only the title. Do not repeat the closing date. Never guess value, eligibility or quantity. If the title is only a code or too vague, use sector Unclear and say the title does not describe the work.\\n\\nTenders:\\n\" + $(\"Dedupe This Run\").all().map((i, n) => (n + 1) + \". \" + i.json.source + \" | \" + i.json.title + \" | Ref \" + i.json.referenceNo).join(\"\\n\") }] }], generationConfig: { responseMimeType: \"application/json\" } }) }}",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ role: \"user\", parts: [{ text: \"You classify Indian public sector tenders for a busy bidder.\\n\\nReply with only a JSON array, one object per tender, in this shape:\\n[{\\\"n\\\":1,\\\"sector\\\":\\\"...\\\",\\\"summary\\\":\\\"...\\\"}]\\nn: the tender's number from the list below.\\nsector: exactly one of Civil Works, Mechanical, Electrical, Mining, IT and Software, Manpower and Services, Spares and Supplies, Transport, Other, Unclear.\\nsummary: one or two plain sentences on what is being bought or built and where, using only the title. Do not repeat the closing date. Never guess value, eligibility or quantity. If the title is only a code or too vague, use sector Unclear and say the title does not describe the work.\\n\\nTenders:\\n\" + $(\"Pick New Tenders\").all().map((i, n) => (n + 1) + \". \" + i.json.source + \" | \" + i.json.title + \" | Ref \" + i.json.referenceNo).join(\"\\n\") }] }], generationConfig: { responseMimeType: \"application/json\" } }) }}",
         "options": {
           "timeout": 90000
         }
@@ -593,7 +569,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Matches each Gemini answer to its tender. Tenders are kept even if Gemini fails.\nconst res = $input.first().json;\nconst raw = (res.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('');\nlet answers = [];\ntry { answers = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)); } catch (e) { /* keep fallback */ }\nreturn $('Dedupe This Run').all().map(({ json: t }, i) => {\n  const a = answers.find((x) => Number(x?.n) === i + 1);\n  return { json: { ...t, sector: a?.sector || 'Unclear', summary: a?.summary || 'AI summary unavailable.' } };\n});"
+        "jsCode": "// Matches each Gemini answer to its tender. Tenders are kept even if Gemini fails.\nconst res = $input.first().json;\nconst raw = (res.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('');\nlet answers = [];\ntry { answers = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)); } catch (e) { /* keep fallback */ }\nreturn $('Pick New Tenders').all().map(({ json: t }, i) => {\n  const a = answers.find((x) => Number(x?.n) === i + 1);\n  return { json: { ...t, sector: a?.sector || 'Unclear', summary: a?.summary || 'AI summary unavailable.' } };\n});"
       },
       "id": "7e0d5c10-0000-4000-8000-0000000000a2",
       "name": "Parse Gemini Output",
@@ -601,6 +577,91 @@
       "typeVersion": 2,
       "position": [
         1560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1) drops duplicates  2) applies optional keywords  3) skips tenders already sent on earlier days\nconst cfg = $('Config').first().json;\nconst words = String(cfg.keywords || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);\nconst max = Math.max(1, parseInt(cfg.maxPerPortal, 10) || 10);\nconst sent = $getWorkflowStaticData('global').sent || {};\nconst seen = new Set();\nconst perPortal = {};\nconst out = [];\nfor (const { json: t } of $input.all()) {\n  if (t.portalError) continue;\n  const key = [t.source, t.referenceNo, t.title].join('|').toLowerCase();\n  if (seen.has(key) || sent[key]) continue;\n  seen.add(key);\n  if (words.length && !words.some((x) => t.title.toLowerCase().includes(x))) continue;\n  perPortal[t.source] = (perPortal[t.source] || 0) + 1;\n  if (perPortal[t.source] > max) continue;\n  out.push({ json: { ...t, key } });\n}\n// Nothing new: pass one marker on, so a short \"no new tenders\" message proves the workflow ran.\nreturn out.length ? out : [{ json: { nothingNew: true } }];"
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000402",
+      "name": "Pick New Tenders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "7e0d5c10-0000-4000-8000-000000000403",
+              "leftValue": "={{ $json.nothingNew === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000404",
+      "name": "Anything New?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 2
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000405",
+      "name": "Collect Send Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        2420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Remembers tenders only if at least one channel delivered them. Forgets them after 180 days.\n// n8n saves this memory only for scheduled runs, not when you click Execute.\nconst results = $input.all();\nconst delivered = results.some(({ json: r }) => !r.error && (r.result?.message_id || r.threadId || r.id));\nconst data = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst sent = { ...(data.sent || {}) };\nfor (const k of Object.keys(sent)) if (now - sent[k] > 180 * 24 * 3600 * 1000) delete sent[k];\nlet remembered = 0;\nif (delivered) for (const { json: t } of $('Pick New Tenders').all()) if (t.key) { sent[t.key] = now; remembered++; }\ndata.sent = sent;\nreturn [{ json: { delivered, remembered, errors: results.map(({ json: r }) => r.error).filter(Boolean).map((e) => (typeof e === 'string' ? e : e.message || JSON.stringify(e))) } }];"
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000406",
+      "name": "Remember Sent Tenders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2620,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns the run red when something failed, after everything that could be sent has been sent.\nconst r = $input.first().json;\nconst problems = [];\nconst failed = (name) => $(name).all().find((i) => i.json.error);\nfor (const [name, label] of [['Telegram Send Digest', 'Telegram'], ['Send Email Digest', 'Email']]) {\n  const f = failed(name);\n  if (f) problems.push(label + ' was not sent: ' + (f.json.error.message || f.json.error));\n}\nif (!r.delivered && problems.length === 0) problems.push('No channel sent the digest. Activate Telegram or Gmail');\nif ($('Summarize with Gemini').isExecuted) {\n  const g = failed('Summarize with Gemini');\n  if (g) problems.push('AI summaries failed: ' + (g.json.error.message || g.json.error));\n}\nconst portals = $('Combine Sources').all().map((i) => i.json);\nif (portals.length && portals.every((p) => p.portalError)) problems.push('All portals failed: ' + portals[0].portalError);\nif (problems.length) throw new Error(problems.join(' | ').slice(0, 900));\nreturn [{ json: { status: 'All good', tendersSent: r.remembered } }];"
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000407",
+      "name": "Check Delivery",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2820,
         300
       ]
     }
@@ -653,17 +714,6 @@
       "main": [
         [
           {
-            "node": "Limit Coal India",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Limit Coal India": {
-      "main": [
-        [
-          {
             "node": "Combine Sources",
             "type": "main",
             "index": 0
@@ -683,17 +733,6 @@
       ]
     },
     "Parse BHEL Tenders": {
-      "main": [
-        [
-          {
-            "node": "Limit BHEL",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Limit BHEL": {
       "main": [
         [
           {
@@ -719,17 +758,6 @@
       "main": [
         [
           {
-            "node": "Limit NTPC",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Limit NTPC": {
-      "main": [
-        [
-          {
             "node": "Combine Sources",
             "type": "main",
             "index": 2
@@ -741,23 +769,7 @@
       "main": [
         [
           {
-            "node": "Dedupe This Run",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Dedupe This Run": {
-      "main": [
-        [
-          {
-            "node": "Shape for Tender OS",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Summarize with Gemini",
+            "node": "Pick New Tenders",
             "type": "main",
             "index": 0
           }
@@ -818,6 +830,84 @@
         [
           {
             "node": "Build Digest Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick New Tenders": {
+      "main": [
+        [
+          {
+            "node": "Anything New?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything New?": {
+      "main": [
+        [
+          {
+            "node": "Shape for Tender OS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Summarize with Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Digest Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Send Digest": {
+      "main": [
+        [
+          {
+            "node": "Collect Send Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email Digest": {
+      "main": [
+        [
+          {
+            "node": "Collect Send Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Collect Send Results": {
+      "main": [
+        [
+          {
+            "node": "Remember Sent Tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remember Sent Tenders": {
+      "main": [
+        [
+          {
+            "node": "Check Delivery",
             "type": "main",
             "index": 0
           }

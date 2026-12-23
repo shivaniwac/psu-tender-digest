@@ -13,17 +13,20 @@ A company that bids for government work has to keep checking several tender port
 ```mermaid
 flowchart LR
   A[Daily trigger<br/>9:00 AM IST] --> B[Config]
-  B --> C1[Coal India<br/>fetch, parse, keep 3]
-  B --> C2[BHEL<br/>fetch, parse, keep 4]
-  B --> C3[NTPC<br/>fetch, parse, keep 3]
+  B --> C1[Coal India<br/>fetch, parse]
+  B --> C2[BHEL<br/>fetch, parse]
+  B --> C3[NTPC<br/>fetch, parse]
   C1 --> D[Merge]
   C2 --> D
   C3 --> D
-  D --> E[Remove duplicates]
+  D --> E[Keep only<br/>new tenders]
   E --> F[Gemini<br/>sector + summary]
-  F --> G[Build digest]
+  E -->|nothing new| G[Build digest]
+  F --> G
   G --> H[Telegram]
   G --> I[Gmail]
+  H --> J[Remember sent tenders<br/>and check delivery]
+  I --> J
 ```
 
 ## Sample output
@@ -45,11 +48,13 @@ When a title is only a code, the prompt tells the AI to answer "Unclear" instead
 - **The feed returned error 500 to n8n.** Requests needed the `Referer` and `Origin` headers that a browser sends automatically.
 - **Free AI limits are small.** All tenders go to Gemini in one request per run, not one request each.
 - **One portal can be down.** The digest names the failed portal and still sends the others.
+- **The same tenders came back every day.** The workflow now remembers what it delivered and sends only new tenders.
+- **Green ticks hid failed messages.** A final check turns the run red if Telegram, email or the AI failed, after trying both channels.
 
 ## Run it yourself
 
 1. In n8n, create a workflow, open the **...** menu, choose **Import from file** and pick [`workflow/psu-tender-digest.json`](workflow/psu-tender-digest.json).
-2. In **Config**, set `telegramChatId` and `emailTo`.
+2. In **Config**, set `telegramChatId` and `emailTo`. Optionally add `keywords`, such as `pump, road, civil`.
 3. Add your own credentials for Google Gemini, Telegram and Gmail.
 4. Click **Execute**, check both messages, then **Publish**.
 
@@ -59,17 +64,18 @@ The file contains no keys. Never commit a workflow after typing your own chat ID
 
 ## Limits
 
-- Reads only the 10 newest tenders per portal and sends 10 in total, so it is not a complete tender list.
-- Removes duplicates within one run only. The same tender can appear again the next day.
-- Has no filter by industry, location or value yet.
+- Reads only the 10 newest tenders per portal each run, so it can miss tenders on a busy day.
+- Filters by words in the title only, not by location or value. Titles that are only codes will not match a keyword.
 - AI summaries are based on the title only. Always read the official tender document before acting.
 - The portal feeds are public but not documented APIs. They can change without notice. Check each portal's terms before commercial use.
 
 ## Next steps
 
-- [ ] Remember tenders between days and send only new ones
-- [ ] Keyword filter by industry and location
-- [ ] Alert when a message fails to send
+- [x] Remember tenders between days and send only new ones
+- [x] Keyword filter on titles
+- [x] Turn the run red when a message fails
+- [ ] Read more than the 10 newest tenders per portal
+- [ ] Filter by location and value
 - [ ] Host on a server so it runs with the laptop off
 
 ## Credits
