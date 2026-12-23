@@ -1,0 +1,834 @@
+{
+  "name": "PSU Tender Digest (Gemini)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## PSU Tender Digest (Gemini)\n**Before you run it**\n1. Open **Config** and replace telegramChatId and emailTo\n2. Pick credentials on: Summarize with Gemini, Telegram, Gmail\n3. Not using a channel? Right-click its node > Deactivate\n4. Click **Execute**, check the messages, then click **Publish**\n\n**Good to know**\n- Each portal's public feed only lists its 10 newest tenders\n- Duplicates are removed inside one run only, so a tender can appear again tomorrow\n- Send nodes continue on error, so a green tick is not proof of delivery. Check their Output",
+        "width": 440,
+        "height": 420,
+        "color": 4
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000001",
+      "name": "Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Trigger and config\nEvery day at 9:00 AM India time",
+        "width": 440,
+        "height": 300,
+        "color": 7
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000002",
+      "name": "Note - Trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2A. Coal India (keeps 3)",
+        "width": 700,
+        "height": 260,
+        "color": 3
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000003",
+      "name": "Note - Coal India",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2B. BHEL (keeps 4)",
+        "width": 700,
+        "height": 260,
+        "color": 5
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000004",
+      "name": "Note - BHEL",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2C. NTPC (keeps 3)",
+        "width": 700,
+        "height": 260,
+        "color": 6
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000005",
+      "name": "Note - NTPC",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Merge and dedupe\nBy reference number + title",
+        "width": 420,
+        "height": 260,
+        "color": 4
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000006",
+      "name": "Note - Merge",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Optional: Tender OS\nOff by default. Set the URL in Config, then activate the HTTP node",
+        "width": 480,
+        "height": 280,
+        "color": 7
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000007",
+      "name": "Note - Tender OS",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. AI sector + summary",
+        "width": 340,
+        "height": 260,
+        "color": 2
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000008",
+      "name": "Note - AI",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Build digest",
+        "width": 420,
+        "height": 260,
+        "color": 4
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000009",
+      "name": "Note - Digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Send\nA failed channel does not stop the others",
+        "width": 500,
+        "height": 440,
+        "color": 5
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000010",
+      "name": "Note - Send",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1960,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000011",
+      "name": "Daily Trigger 9 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -500,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e0d5c10-0000-4000-8000-000000000900",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "7e0d5c10-0000-4000-8000-000000000901",
+              "name": "emailTo",
+              "value": "you@example.com",
+              "type": "string"
+            },
+            {
+              "id": "7e0d5c10-0000-4000-8000-000000000903",
+              "name": "tenderOsUrl",
+              "value": "https://example.com/your-tender-os-endpoint",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000012",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -280,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://coalindiatenders.nic.in/nggepnic_home_service/home/get-home-page-active-tenders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Referer",
+              "value": "https://coalindiatenders.nic.in/"
+            },
+            {
+              "name": "Origin",
+              "value": "https://coalindiatenders.nic.in"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000013",
+      "name": "Fetch Coal India Portal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -20,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads the portal's public \"Latest Tenders\" feed (JSON).\n// If the portal is down or its format changes, returns one marker item\n// so the digest can say so instead of silently skipping the portal.\nconst SOURCE = 'Coal India';\nconst PORTAL_URL = 'https://coalindiatenders.nic.in/';\nconst res = $input.first()?.json ?? {};\nconst list = res.latestTenders?.latestTendersList;\n\nif (!Array.isArray(list) || list.length === 0) {\n  const reason = res.error?.message || (typeof res.error === 'string' ? res.error : '') ||\n    (Array.isArray(list) ? 'portal returned an empty list' : 'unexpected response format');\n  return [{ json: { source: SOURCE, portalUrl: PORTAL_URL, portalError: String(reason).slice(0, 200) } }];\n}\n\nconst clean = (v) => String(v ?? '').replace(/\\s+/g, ' ').trim();\nreturn list.map((t) => ({\n  json: {\n    source: SOURCE,\n    title: clean(t.tenderTitle) || 'Untitled tender',\n    referenceNo: clean(t.referenceNo),\n    closingDate: clean(t.closingDate),\n    bidOpeningDate: clean(t.BidOpeningDate),\n    portalUrl: PORTAL_URL,\n  },\n}));"
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000014",
+      "name": "Parse Coal India Tenders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000015",
+      "name": "Limit Coal India",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://eprocurebhel.co.in/nggepnic_home_service/home/get-home-page-active-tenders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Referer",
+              "value": "https://eprocurebhel.co.in/"
+            },
+            {
+              "name": "Origin",
+              "value": "https://eprocurebhel.co.in"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000016",
+      "name": "Fetch BHEL Portal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -20,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads the portal's public \"Latest Tenders\" feed (JSON).\n// If the portal is down or its format changes, returns one marker item\n// so the digest can say so instead of silently skipping the portal.\nconst SOURCE = 'BHEL';\nconst PORTAL_URL = 'https://eprocurebhel.co.in/';\nconst res = $input.first()?.json ?? {};\nconst list = res.latestTenders?.latestTendersList;\n\nif (!Array.isArray(list) || list.length === 0) {\n  const reason = res.error?.message || (typeof res.error === 'string' ? res.error : '') ||\n    (Array.isArray(list) ? 'portal returned an empty list' : 'unexpected response format');\n  return [{ json: { source: SOURCE, portalUrl: PORTAL_URL, portalError: String(reason).slice(0, 200) } }];\n}\n\nconst clean = (v) => String(v ?? '').replace(/\\s+/g, ' ').trim();\nreturn list.map((t) => ({\n  json: {\n    source: SOURCE,\n    title: clean(t.tenderTitle) || 'Untitled tender',\n    referenceNo: clean(t.referenceNo),\n    closingDate: clean(t.closingDate),\n    bidOpeningDate: clean(t.BidOpeningDate),\n    portalUrl: PORTAL_URL,\n  },\n}));"
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000017",
+      "name": "Parse BHEL Tenders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 4
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000018",
+      "name": "Limit BHEL",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://eprocurentpc.nic.in/nggepnic_home_service/home/get-home-page-active-tenders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Referer",
+              "value": "https://eprocurentpc.nic.in/"
+            },
+            {
+              "name": "Origin",
+              "value": "https://eprocurentpc.nic.in"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000019",
+      "name": "Fetch NTPC Portal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -20,
+        600
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads the portal's public \"Latest Tenders\" feed (JSON).\n// If the portal is down or its format changes, returns one marker item\n// so the digest can say so instead of silently skipping the portal.\nconst SOURCE = 'NTPC';\nconst PORTAL_URL = 'https://eprocurentpc.nic.in/';\nconst res = $input.first()?.json ?? {};\nconst list = res.latestTenders?.latestTendersList;\n\nif (!Array.isArray(list) || list.length === 0) {\n  const reason = res.error?.message || (typeof res.error === 'string' ? res.error : '') ||\n    (Array.isArray(list) ? 'portal returned an empty list' : 'unexpected response format');\n  return [{ json: { source: SOURCE, portalUrl: PORTAL_URL, portalError: String(reason).slice(0, 200) } }];\n}\n\nconst clean = (v) => String(v ?? '').replace(/\\s+/g, ' ').trim();\nreturn list.map((t) => ({\n  json: {\n    source: SOURCE,\n    title: clean(t.tenderTitle) || 'Untitled tender',\n    referenceNo: clean(t.referenceNo),\n    closingDate: clean(t.closingDate),\n    bidOpeningDate: clean(t.BidOpeningDate),\n    portalUrl: PORTAL_URL,\n  },\n}));"
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000020",
+      "name": "Parse NTPC Tenders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000021",
+      "name": "Limit NTPC",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        460,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000022",
+      "name": "Combine Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keeps one copy of each tender (same reference number + title).\nconst tenders = $input.all().filter((i) => !i.json.portalError);\nif (tenders.length === 0) {\n  const why = $input.all().map((i) => i.json.source + ': ' + i.json.portalError).join(' | ');\n  throw new Error('No tenders read from any portal. ' + why);\n}\nconst seen = new Set();\nreturn tenders.filter(({ json: t }) => {\n  const key = (t.referenceNo + '|' + t.title).toLowerCase();\n  if (seen.has(key)) return false;\n  seen.add(key);\n  return true;\n}).map(({ json }) => ({ json }));"
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000023",
+      "name": "Dedupe This Run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Converts \"04-Jan-2027 11:00 AM\" (India time) to 2027-01-04T11:00:00+05:30\nconst M = { jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12' };\nconst iso = (s) => {\n  const m = /^(\\d{2})-([A-Za-z]{3})-(\\d{4}) (\\d{1,2}):(\\d{2}) (AM|PM)$/i.exec(s || '');\n  if (!m) return null;\n  const h = (Number(m[4]) % 12) + (m[6].toUpperCase() === 'PM' ? 12 : 0);\n  return `${m[3]}-${M[m[2].toLowerCase()]}-${m[1]}T${String(h).padStart(2, '0')}:${m[5]}:00+05:30`;\n};\nreturn $input.all().map(({ json: t }) => ({\n  json: {\n    source: t.source, reference_no: t.referenceNo, title: t.title,\n    closing_at: iso(t.closingDate), bid_opening_at: iso(t.bidOpeningDate), url: t.portalUrl,\n  },\n}));"
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000024",
+      "name": "Shape for Tender OS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.tenderOsUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000025",
+      "name": "Send to Tender OS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1420,
+        -40
+      ],
+      "disabled": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const tenders = $input.all().map((i) => i.json);\nconst failed = $('Combine Sources').all().map((i) => i.json).filter((j) => j.portalError);\nconst date = new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' });\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst subject = `PSU Tender Digest, ${date}: ${tenders.length} tenders`;\nconst warnings = failed.map((f) => `Could not read ${f.source}: ${f.portalError}`);\n\nconst telegramBlocks = tenders.map((t, i) =>\n  `<b>${i + 1}. ${esc(t.title.slice(0, 300))}</b>\\n${esc(t.source)} | ${esc(t.sector)}\\n${esc(t.summary.slice(0, 600))}\\nRef: <code>${esc(t.referenceNo)}</code>\\nCloses: ${esc(t.closingDate)}\\n<a href=\"${t.portalUrl}\">Open portal</a>`);\nconst rows = tenders.map((t) =>\n  `<tr><td>${esc(t.source)}</td><td><b>${esc(t.title)}</b><br>${esc(t.summary)}</td><td>${esc(t.sector)}</td><td>${esc(t.referenceNo)}</td><td>${esc(t.closingDate)}</td><td><a href=\"${t.portalUrl}\">Portal</a></td></tr>`).join('');\nconst warnHtml = warnings.map((w) => `<p style=\"color:#b00020\">${esc(w)}</p>`).join('');\n\nreturn [{ json: {\n  subject,\n  telegramHeader: `<b>${esc(subject)}</b>` + warnings.map((w) => '\\n' + esc(w)).join(''),\n  telegramBlocks,\n  emailHtml: `<div style=\"font-family:Arial,sans-serif;font-size:14px\"><h2>${esc(subject)}</h2>${warnHtml}<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\" style=\"border-collapse:collapse\"><tr><th>Source</th><th>Tender</th><th>Sector</th><th>Reference</th><th>Closing</th><th>Link</th></tr>${rows}</table></div>`,\n} }];"
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000028",
+      "name": "Build Digest Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Telegram allows 4096 characters per message, so split between tenders, never inside one.\nconst { telegramHeader, telegramBlocks } = $input.first().json;\nconst messages = [];\nlet current = telegramHeader;\nfor (const block of telegramBlocks) {\n  if ((current + '\\n\\n' + block).length > 3900) { messages.push(current); current = block; }\n  else current += '\\n\\n' + block;\n}\nmessages.push(current);\nreturn messages.map((text) => ({ json: { text } }));"
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000029",
+      "name": "Format for Telegram",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2020,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.telegramChatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000030",
+      "name": "Telegram Send Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2260,
+        180
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Config').first().json.emailTo }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.emailHtml }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "7e0d5c10-0000-4000-8000-000000000031",
+      "name": "Send Email Digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2260,
+        320
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ role: \"user\", parts: [{ text: \"You classify Indian public sector tenders for a busy bidder.\\n\\nReply with only a JSON array, one object per tender, in this shape:\\n[{\\\"n\\\":1,\\\"sector\\\":\\\"...\\\",\\\"summary\\\":\\\"...\\\"}]\\nn: the tender's number from the list below.\\nsector: exactly one of Civil Works, Mechanical, Electrical, Mining, IT and Software, Manpower and Services, Spares and Supplies, Transport, Other, Unclear.\\nsummary: one or two plain sentences on what is being bought or built and where, using only the title. Do not repeat the closing date. Never guess value, eligibility or quantity. If the title is only a code or too vague, use sector Unclear and say the title does not describe the work.\\n\\nTenders:\\n\" + $(\"Dedupe This Run\").all().map((i, n) => (n + 1) + \". \" + i.json.source + \" | \" + i.json.title + \" | Ref \" + i.json.referenceNo).join(\"\\n\") }] }], generationConfig: { responseMimeType: \"application/json\" } }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "7e0d5c10-0000-4000-8000-0000000000a1",
+      "name": "Summarize with Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        300
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Matches each Gemini answer to its tender. Tenders are kept even if Gemini fails.\nconst res = $input.first().json;\nconst raw = (res.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('');\nlet answers = [];\ntry { answers = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)); } catch (e) { /* keep fallback */ }\nreturn $('Dedupe This Run').all().map(({ json: t }, i) => {\n  const a = answers.find((x) => Number(x?.n) === i + 1);\n  return { json: { ...t, sector: a?.sector || 'Unclear', summary: a?.summary || 'AI summary unavailable.' } };\n});"
+      },
+      "id": "7e0d5c10-0000-4000-8000-0000000000a2",
+      "name": "Parse Gemini Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Trigger 9 AM": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Fetch Coal India Portal",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch BHEL Portal",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch NTPC Portal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Coal India Portal": {
+      "main": [
+        [
+          {
+            "node": "Parse Coal India Tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Coal India Tenders": {
+      "main": [
+        [
+          {
+            "node": "Limit Coal India",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit Coal India": {
+      "main": [
+        [
+          {
+            "node": "Combine Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch BHEL Portal": {
+      "main": [
+        [
+          {
+            "node": "Parse BHEL Tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse BHEL Tenders": {
+      "main": [
+        [
+          {
+            "node": "Limit BHEL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit BHEL": {
+      "main": [
+        [
+          {
+            "node": "Combine Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch NTPC Portal": {
+      "main": [
+        [
+          {
+            "node": "Parse NTPC Tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse NTPC Tenders": {
+      "main": [
+        [
+          {
+            "node": "Limit NTPC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit NTPC": {
+      "main": [
+        [
+          {
+            "node": "Combine Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Combine Sources": {
+      "main": [
+        [
+          {
+            "node": "Dedupe This Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dedupe This Run": {
+      "main": [
+        [
+          {
+            "node": "Shape for Tender OS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Summarize with Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape for Tender OS": {
+      "main": [
+        [
+          {
+            "node": "Send to Tender OS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest Message": {
+      "main": [
+        [
+          {
+            "node": "Format for Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format for Telegram": {
+      "main": [
+        [
+          {
+            "node": "Telegram Send Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize with Gemini": {
+      "main": [
+        [
+          {
+            "node": "Parse Gemini Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Gemini Output": {
+      "main": [
+        [
+          {
+            "node": "Build Digest Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "active": false
+}
