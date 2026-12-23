@@ -84,6 +84,6 @@ The file contains no keys. Never commit a workflow after typing your own chat ID
 
 ## Credits
 
-Based on the idea in Rahul Joshi's YouTube tutorial, [This n8n Workflow Checks 3 Tender Portals So You Don't Have To](https://www.youtube.com/watch?v=3FPecxRwdNQ). This version has its own workflow file, data source, AI step and error handling, built with help from Claude.
+The idea started from a public tutorial. This version has its own workflow file, data source, AI step and error handling, built with help from Claude.
 
 By [Shivani Whachal](https://shivaniwac.github.io/my-portfolio)
