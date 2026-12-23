@@ -29,16 +29,20 @@ flowchart LR
   I --> J
 ```
 
+![The n8n workflow after a successful run](docs/images/workflow.png)
+
 ## Sample output
 
-Real output from a run on 23 December 2026 (4 of the 10 tenders):
+Real output from a full run on 23 December 2026. It read 30 tenders and delivered them to Telegram and email.
 
-| Source | Tender title | AI sector | AI summary | Closes |
-| --- | --- | --- | --- | --- |
-| Coal India | Renovation of old car garage and old SBI building including other allied works for accommodation of CISF at Dudhichua Project | Civil Works | Renovation of the old car garage and old SBI building, including allied works for CISF accommodation at the Dudhichua Project. | 08-Jan-2027 11:00 AM |
-| BHEL | MACHINING OF ITEMS WITH BHEL MATERIAL | Mechanical | Machining of items using BHEL material. | 02-Jan-2027 01:45 PM |
-| BHEL | FFD/SC/26123/202613561 | Unclear | The title does not describe the work. | 12-Jan-2027 01:30 PM |
-| NTPC | Procurement of Spares of LP Dosing Pumps for NTPC Bongaigaon | Spares and Supplies | Procurement of spares for low-pressure dosing pumps for NTPC Bongaigaon. | 23-Dec-2026 06:00 PM |
+![Email digest with sector and summary for each tender](docs/images/email-digest.png)
+
+<details>
+<summary>The same digest on Telegram</summary>
+
+<img src="docs/images/telegram-digest.png" alt="Telegram digest" width="420">
+
+</details>
 
 When a title is only a code, the prompt tells the AI to answer "Unclear" instead of guessing.
 
@@ -53,7 +57,7 @@ When a title is only a code, the prompt tells the AI to answer "Unclear" instead
 
 ## Run it yourself
 
-1. In n8n, create a workflow, open the **...** menu, choose **Import from file** and pick [`workflow/psu-tender-digest.json`](workflow/psu-tender-digest.json).
+1. In n8n, create a **new, empty** workflow, open the **...** menu, choose **Import from file** and pick [`workflow/psu-tender-digest.json`](workflow/psu-tender-digest.json).
 2. In **Config**, set `telegramChatId` and `emailTo`. Optionally add `keywords`, such as `pump, road, civil`.
 3. Add your own credentials for Google Gemini, Telegram and Gmail.
 4. Click **Execute**, check both messages, then **Publish**.

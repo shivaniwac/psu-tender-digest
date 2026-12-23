@@ -79,7 +79,7 @@ The prompt also tells the AI to use only the title, never guess value, eligibili
 | Node | Type | What it does |
 | --- | --- | --- |
 | Build Digest Message | Code | Creates the subject, the Telegram text and the HTML email table. Adds a warning line for each failed portal. |
-| Format for Telegram | Code | Splits long digests into messages of about 3,900 characters, always between tenders. Telegram's limit is 4,096. |
+| Format for Telegram | Code | Splits long digests into messages of up to 3,900 characters (30 tenders became 3 messages), always between tenders. Telegram's limit is 4,096. |
 | Telegram Send Digest | Telegram | Sends to `telegramChatId`. |
 | Send Email Digest | Gmail | Sends the HTML table to `emailTo`. |
 
@@ -129,6 +129,10 @@ Open **Executions** in n8n to see red runs, then open **Check Delivery** to read
 
 ## Setup
 
+### Import
+1. Create a new workflow in n8n. The canvas must be empty.
+2. Open the **...** menu, choose **Import from file** and pick `workflow/psu-tender-digest.json`.
+
 ### Gemini
 1. Create a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
 2. In **Summarize with Gemini**, create a Google Gemini credential and paste the key.
@@ -157,6 +161,7 @@ Open **Executions** in n8n to see red runs, then open **Check Delivery** to read
 
 | What you see | Cause | Fix |
 | --- | --- | --- |
+| `Node 'Config' hasn't been executed`, or node names ending in 1 or 2 | The file was imported onto a canvas that already had nodes | Import it again into a new, empty workflow |
 | `500` from a portal | Missing `Referer` or `Origin`, or the portal is down | Check both headers in the Fetch node |
 | `unexpected response format` | The portal changed its feed | Update the Parse node |
 | `chat not found` | Wrong chat ID, or you never messaged the bot | Repeat Telegram steps 2 to 4 |
